@@ -1398,7 +1398,10 @@ export const ja = defineLocale({
         help: '推奨。カンマ区切りの電話番号または WhatsApp ID。'
       },
       EMAIL_ADDRESS: { label: 'メールアドレス', help: 'Hermes が受信と返信に使用するアドレスです。' },
-      EMAIL_PASSWORD: { label: 'アプリパスワード', help: 'アカウントのパスワードではなく、プロバイダーのアプリパスワードを使用します。' },
+      EMAIL_PASSWORD: {
+        label: 'アプリパスワード',
+        help: 'アカウントのパスワードではなく、プロバイダーのアプリパスワードを使用します。'
+      },
       EMAIL_IMAP_HOST: { label: '受信メールサーバー', help: 'IMAP ホスト（例: imap.gmail.com）。' },
       EMAIL_SMTP_HOST: { label: '送信メールサーバー', help: 'SMTP ホスト（例: smtp.gmail.com）。' },
       EMAIL_IMAP_PORT: { label: 'IMAP ポート' },
@@ -1423,8 +1426,7 @@ export const ja = defineLocale({
       calendar: 'カレンダー通知',
       reports: '定期レポート',
       keywordsTitle: 'キーワードルール',
-      keywordsDescription:
-        '手動キーワードグループはローカルでのみ文字列一致し、Agent のプロンプトには追加されません。',
+      keywordsDescription: '手動キーワードグループはローカルでのみ文字列一致し、Agent のプロンプトには追加されません。',
       neverReply: '返信しない',
       neverReplyDescription: '一致したメールは、他のルールが返信を要求しても常にブロックします。',
       mustReply: '必ず返信',

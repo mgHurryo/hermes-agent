@@ -1662,8 +1662,7 @@ export const zh: Translations = {
       SIGNAL_ALLOWED_USERS: { label: '允许的 Signal 用户', help: '推荐。逗号分隔的 Signal 标识符。' },
       WHATSAPP_ENABLED: { label: '启用 WhatsApp 桥接', help: '由下方开关自动设置。除非确知需要，否则请勿改动。' },
       WHATSAPP_MODE: { label: '桥接模式' },
-      WHATSAPP_ALLOWED_USERS: { label: '允许的 WhatsApp 用户', help: '推荐。逗号分隔的电话号码或 WhatsApp ID。' }
-      ,
+      WHATSAPP_ALLOWED_USERS: { label: '允许的 WhatsApp 用户', help: '推荐。逗号分隔的电话号码或 WhatsApp ID。' },
       EMAIL_ADDRESS: { label: '邮箱地址', help: 'Hermes 用于收信和回复的地址。' },
       EMAIL_PASSWORD: { label: '应用专用密码', help: '请使用邮箱服务商生成的应用专用密码，而不是账户密码。' },
       EMAIL_IMAP_HOST: { label: '收件服务器', help: 'IMAP 主机，例如 imap.gmail.com。' },
@@ -1704,7 +1703,8 @@ export const zh: Translations = {
       title: '自动回复策略',
       description: '在生成或发送任何回复之前，先决定哪些邮件可以进入 Agent。',
       categoriesTitle: '邮件类别过滤',
-      categoriesDescription: '分类过滤采用近似的启发式正则。关闭某类邮件不保证其内容绝不进入大模型；只有本地正则命中时才会提前拦截。',
+      categoriesDescription:
+        '分类过滤采用近似的启发式正则。关闭某类邮件不保证其内容绝不进入大模型；只有本地正则命中时才会提前拦截。',
       allowCategory: '允许自动回复',
       promotions: '推广与营销',
       newsletters: 'Newsletter 与摘要',

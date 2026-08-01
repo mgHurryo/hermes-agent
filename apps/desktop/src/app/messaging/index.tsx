@@ -171,10 +171,7 @@ const EMAIL_POLICY_KEYS = new Set([
   'require_structured_response'
 ])
 
-const EMAIL_POLICY_BOOLEAN_KEYS = new Set([
-  ...EMAIL_CATEGORY_FIELDS.map(([key]) => key),
-  'require_structured_response'
-])
+const EMAIL_POLICY_BOOLEAN_KEYS = new Set([...EMAIL_CATEGORY_FIELDS.map(([key]) => key), 'require_structured_response'])
 
 function fieldCopy(field: MessagingEnvVarInfo, m: Translations['messaging']) {
   const copy = FIELD_COPY[field.key] || {}
@@ -394,10 +391,7 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
         return field?.current_value || field?.default_value || ''
       }
 
-      const conflict = replyKeywordConflict(
-        effectiveValue('force_reply_keywords'),
-        effectiveValue('no_reply_keywords')
-      )
+      const conflict = replyKeywordConflict(effectiveValue('force_reply_keywords'), effectiveValue('no_reply_keywords'))
 
       if (conflict) {
         notifyError(new Error(m.emailPolicy.keywordConflictDescription(conflict)), m.emailPolicy.keywordConflictTitle)
@@ -406,31 +400,23 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
       }
     }
 
-    const envEdits = Object.fromEntries(
-      Object.entries(platformEdits).filter(([key]) => !EMAIL_POLICY_KEYS.has(key))
-    )
+    const envEdits = Object.fromEntries(Object.entries(platformEdits).filter(([key]) => !EMAIL_POLICY_KEYS.has(key)))
 
     const env = trimEdits(envEdits)
 
     const policyEntries =
-      platform.id === 'email'
-        ? Object.entries(platformEdits).filter(([key]) => EMAIL_POLICY_KEYS.has(key))
-        : []
+      platform.id === 'email' ? Object.entries(platformEdits).filter(([key]) => EMAIL_POLICY_KEYS.has(key)) : []
 
     const policyValues = Object.fromEntries(
       policyEntries
         .filter(([, value]) => value.trim())
         .map(([key, value]) => [
           key,
-          EMAIL_POLICY_BOOLEAN_KEYS.has(key)
-            ? value.trim().toLowerCase() === 'true'
-            : trimEdits({ [key]: value })[key]
+          EMAIL_POLICY_BOOLEAN_KEYS.has(key) ? value.trim().toLowerCase() === 'true' : trimEdits({ [key]: value })[key]
         ])
     )
 
-    const policyClear = policyEntries
-      .filter(([, value]) => !value.trim())
-      .map(([key]) => key)
+    const policyClear = policyEntries.filter(([, value]) => !value.trim()).map(([key]) => key)
 
     if (Object.keys(env).length === 0 && Object.keys(policyValues).length === 0 && policyClear.length === 0) {
       return
@@ -440,9 +426,7 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
 
     try {
       await Promise.all([
-        Object.keys(env).length > 0
-          ? updateMessagingPlatform(platform.id, { env })
-          : Promise.resolve(),
+        Object.keys(env).length > 0 ? updateMessagingPlatform(platform.id, { env }) : Promise.resolve(),
         Object.keys(policyValues).length > 0 || policyClear.length > 0
           ? updateEmailAutoReplyPolicy({ values: policyValues, clear: policyClear })
           : Promise.resolve()
@@ -883,13 +867,7 @@ function PlatformDetail({
       )}
 
       {platform.id === 'email' && (
-        <EmailReplyPolicy
-          edits={edits}
-          fields={platform.env_vars}
-          onClear={onClear}
-          onEdit={onEdit}
-          saving={saving}
-        />
+        <EmailReplyPolicy edits={edits} fields={platform.env_vars} onClear={onClear} onEdit={onEdit} saving={saving} />
       )}
     </>
   )
@@ -950,9 +928,7 @@ function EmailReplyPolicy({
                 >
                   <span>
                     <span className="block text-xs font-medium text-foreground">{copy[labelKey]}</span>
-                    <span className="mt-0.5 block text-[0.68rem] text-(--ui-text-tertiary)">
-                      {copy.allowCategory}
-                    </span>
+                    <span className="mt-0.5 block text-[0.68rem] text-(--ui-text-tertiary)">{copy.allowCategory}</span>
                   </span>
                   <Switch
                     checked={checked}
@@ -999,9 +975,7 @@ function EmailReplyPolicy({
                       <label className="text-xs font-medium text-foreground" htmlFor={`messaging-policy-${rule.key}`}>
                         {rule.title}
                       </label>
-                      <p className="mt-1 text-[0.68rem] leading-4 text-(--ui-text-tertiary)">
-                        {rule.description}
-                      </p>
+                      <p className="mt-1 text-[0.68rem] leading-4 text-(--ui-text-tertiary)">{rule.description}</p>
                     </div>
                     {field.is_set && (
                       <Button
@@ -1066,9 +1040,7 @@ function EmailReplyPolicy({
                 placeholder={copy.skipPatternsPlaceholder}
                 value={valueFor(field)}
               />
-              <p className="mt-1.5 text-[0.66rem] leading-4 text-(--ui-text-tertiary)">
-                {copy.skipPatternsSyntax}
-              </p>
+              <p className="mt-1.5 text-[0.66rem] leading-4 text-(--ui-text-tertiary)">{copy.skipPatternsSyntax}</p>
             </div>
           )
         })()}

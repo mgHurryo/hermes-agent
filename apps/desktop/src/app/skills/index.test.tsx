@@ -39,8 +39,7 @@ vi.mock('@/hermes', async importOriginal => ({
   selectToolsetProvider: (toolset: string, provider: string) => selectToolsetProvider(toolset, provider),
   getUsageAnalytics: (days: number) => getUsageAnalytics(days),
   getChannelCapabilities: () => getChannelCapabilities(),
-  updateChannelCapabilities: (platform: string, update: unknown) =>
-    updateChannelCapabilities(platform, update)
+  updateChannelCapabilities: (platform: string, update: unknown) => updateChannelCapabilities(platform, update)
 }))
 
 // Notifications hit nanostores/timers we don't care about here.
@@ -282,9 +281,7 @@ describe('ChannelsTab channel boundaries', () => {
     expect(screen.getByRole('button', { name: 'Telegram' })).toHaveProperty('disabled', true)
 
     finishSave?.()
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Telegram' })).toHaveProperty('disabled', false)
-    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Telegram' })).toHaveProperty('disabled', false))
   })
 
   it('ignores a prior profile save while the active profile is saving', async () => {
@@ -296,14 +293,15 @@ describe('ChannelsTab channel boundaries', () => {
 
     let finishPrimary: (() => void) | undefined
     let finishReview: (() => void) | undefined
-    updateChannelCapabilities.mockImplementation(platform =>
-      new Promise<void>(resolve => {
-        if (platform === 'email') {
-          finishPrimary = resolve
-        } else {
-          finishReview = resolve
-        }
-      })
+    updateChannelCapabilities.mockImplementation(
+      platform =>
+        new Promise<void>(resolve => {
+          if (platform === 'email') {
+            finishPrimary = resolve
+          } else {
+            finishReview = resolve
+          }
+        })
     )
 
     await renderChannels()

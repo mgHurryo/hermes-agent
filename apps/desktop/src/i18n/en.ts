@@ -1520,8 +1520,7 @@ export const en: Translations = {
       calendar: 'Calendar notices',
       reports: 'Recurring reports',
       keywordsTitle: 'Keyword rules',
-      keywordsDescription:
-        'Manual keyword groups use local literal matching and are not added to the Agent prompt.',
+      keywordsDescription: 'Manual keyword groups use local literal matching and are not added to the Agent prompt.',
       neverReply: 'Never reply',
       neverReplyDescription: 'Matching messages are always blocked, even when another rule asks for a reply.',
       mustReply: 'Must reply',

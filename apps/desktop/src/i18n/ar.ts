@@ -1284,7 +1284,10 @@ export const ar = defineLocale({
         help: 'موصى به. أرقام هواتف أو معرّفات WhatsApp مفصولة بفواصل.'
       },
       EMAIL_ADDRESS: { label: 'عنوان البريد', help: 'العنوان الذي يستخدمه Hermes للاستلام والرد.' },
-      EMAIL_PASSWORD: { label: 'كلمة مرور التطبيق', help: 'استخدم كلمة مرور تطبيق من مزود البريد بدلا من كلمة مرور الحساب.' },
+      EMAIL_PASSWORD: {
+        label: 'كلمة مرور التطبيق',
+        help: 'استخدم كلمة مرور تطبيق من مزود البريد بدلا من كلمة مرور الحساب.'
+      },
       EMAIL_IMAP_HOST: { label: 'خادم البريد الوارد', help: 'مضيف IMAP، مثل imap.gmail.com.' },
       EMAIL_SMTP_HOST: { label: 'خادم البريد الصادر', help: 'مضيف SMTP، مثل smtp.gmail.com.' },
       EMAIL_IMAP_PORT: { label: 'منفذ IMAP' },
@@ -1309,8 +1312,7 @@ export const ar = defineLocale({
       calendar: 'إشعارات التقويم',
       reports: 'التقارير الدورية',
       keywordsTitle: 'قواعد الكلمات المفتاحية',
-      keywordsDescription:
-        'تُطابق مجموعات الكلمات اليدوية محليا فقط ولا تُضاف إلى مطالبة الوكيل.',
+      keywordsDescription: 'تُطابق مجموعات الكلمات اليدوية محليا فقط ولا تُضاف إلى مطالبة الوكيل.',
       neverReply: 'عدم الرد أبدا',
       neverReplyDescription: 'تُحظر الرسائل المطابقة دائما حتى إذا طلبت قاعدة أخرى الرد.',
       mustReply: 'يجب الرد',

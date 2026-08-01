@@ -556,9 +556,9 @@ export function SkillsView({ setStatusbarItemGroup: _setStatusbarItemGroup, ...p
           ? t.skills.searchSkills
           : mode === 'channels'
             ? t.skills.channels.search
-          : mode === 'hub'
-            ? t.skills.hub.searchPlaceholder
-            : t.skills.searchToolsets
+            : mode === 'hub'
+              ? t.skills.hub.searchPlaceholder
+              : t.skills.searchToolsets
       }
       searchValue={query}
       tabs={[

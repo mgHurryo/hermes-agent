@@ -32,7 +32,11 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
   const activeProfile = useStore($activeGatewayProfile)
   const profileKey = normalizeProfileKey(activeProfile)
 
-  const { data: channels, isError, isLoading } = useQuery({
+  const {
+    data: channels,
+    isError,
+    isLoading
+  } = useQuery({
     queryKey: [...CHANNEL_CAPABILITIES_QUERY_KEY, profileKey],
     queryFn: getChannelCapabilities,
     staleTime: 0
@@ -83,10 +87,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
   // Filtering only changes the list. It must not switch the detail pane and
   // overwrite an unsaved draft for the currently selected channel.
   const active = useMemo(
-    () =>
-      channels?.find(channel => channel.platform === selected) ??
-      channels?.[0] ??
-      null,
+    () => channels?.find(channel => channel.platform === selected) ?? channels?.[0] ?? null,
     [channels, selected]
   )
 
@@ -100,11 +101,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
     setMcpServers(new Set(active.mcp.selected))
   }, [active])
 
-  const updateSet = (
-    setter: Dispatch<SetStateAction<Set<string>>>,
-    name: string,
-    enabled: boolean
-  ) =>
+  const updateSet = (setter: Dispatch<SetStateAction<Set<string>>>, name: string, enabled: boolean) =>
     setter(current => {
       const next = new Set(current)
 
@@ -127,8 +124,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
     setSavingProfile(requestProfile)
 
     const isCurrentRequest = () =>
-      saveGeneration.current === requestGeneration &&
-      activeProfileRef.current === requestProfile
+      saveGeneration.current === requestGeneration && activeProfileRef.current === requestProfile
 
     try {
       await updateChannelCapabilities(active.platform, {
@@ -154,7 +150,6 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
         notifyError(error, t.skills.channels.saveFailed(active.label))
       }
     } finally {
-
       if (isCurrentRequest()) {
         setSavingProfile(null)
       }
@@ -162,7 +157,9 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
   }
 
   if (isLoading) {
-    return <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{t.skills.loading}</div>
+    return (
+      <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{t.skills.loading}</div>
+    )
   }
 
   if (isError || !channels) {

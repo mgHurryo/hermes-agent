@@ -1361,7 +1361,8 @@ export const zhHant = defineLocale({
       title: '自動回覆策略',
       description: '在產生或寄出任何回覆前，先決定哪些郵件可以交給 Agent。',
       categoriesTitle: '郵件類別過濾',
-      categoriesDescription: '分類過濾採用近似的啟發式正則。關閉某類郵件不保證其內容絕不進入大模型；只有本機正則命中時才會提前攔截。',
+      categoriesDescription:
+        '分類過濾採用近似的啟發式正則。關閉某類郵件不保證其內容絕不進入大模型；只有本機正則命中時才會提前攔截。',
       allowCategory: '允許自動回覆',
       promotions: '推廣與行銷',
       newsletters: '電子報與摘要',
