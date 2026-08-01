@@ -1,6 +1,7 @@
+import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import type { Dispatch, SetStateAction } from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,8 +14,10 @@ import { AlertTriangle, Lock } from '@/lib/icons'
 import { queryClient } from '@/lib/query-client'
 import { cn } from '@/lib/utils'
 import { notify, notifyError } from '@/store/notifications'
+import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import type { ChannelMcpMode } from '@/types/hermes'
 
+import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { DetailColumn, ListColumn, MasterDetail, ToolChip } from '../master-detail'
 
 const CHANNEL_CAPABILITIES_QUERY_KEY = ['channel-capabilities'] as const
@@ -26,23 +29,44 @@ interface ChannelsTabProps {
 
 export function ChannelsTab({ query }: ChannelsTabProps) {
   const { t } = useI18n()
+  const activeProfile = useStore($activeGatewayProfile)
+  const profileKey = normalizeProfileKey(activeProfile)
+
   const { data: channels, isError, isLoading } = useQuery({
-    queryKey: CHANNEL_CAPABILITIES_QUERY_KEY,
+    queryKey: [...CHANNEL_CAPABILITIES_QUERY_KEY, profileKey],
     queryFn: getChannelCapabilities,
     staleTime: 0
   })
+
   const [selected, setSelected] = useState<string | null>(null)
   const [enabledToolsets, setEnabledToolsets] = useState<Set<string>>(new Set())
   const [mcpMode, setMcpMode] = useState<ChannelMcpMode>('all')
   const [mcpServers, setMcpServers] = useState<Set<string>>(new Set())
-  const [saving, setSaving] = useState(false)
+  const [savingProfile, setSavingProfile] = useState<string | null>(null)
+  const saveGeneration = useRef(0)
+  const activeProfileRef = useRef(profileKey)
+  activeProfileRef.current = profileKey
+  const saving = savingProfile === profileKey
+
+  // A profile swap changes the backend authority. Drop every local draft
+  // before another click can route profile A's selections to profile B.
+  useOnProfileSwitch(() => {
+    saveGeneration.current += 1
+    setSelected(null)
+    setEnabledToolsets(new Set())
+    setMcpMode('all')
+    setMcpServers(new Set())
+    setSavingProfile(null)
+  })
 
   const visibleChannels = useMemo(() => {
     const needle = query.trim().toLowerCase()
     const rows = channels ?? []
+
     if (!needle) {
       return rows
     }
+
     return rows.filter(
       channel =>
         channel.label.toLowerCase().includes(needle) ||
@@ -56,18 +80,21 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
     )
   }, [channels, query])
 
+  // Filtering only changes the list. It must not switch the detail pane and
+  // overwrite an unsaved draft for the currently selected channel.
   const active = useMemo(
     () =>
-      visibleChannels.find(channel => channel.platform === selected) ??
-      visibleChannels[0] ??
+      channels?.find(channel => channel.platform === selected) ??
+      channels?.[0] ??
       null,
-    [selected, visibleChannels]
+    [channels, selected]
   )
 
   useEffect(() => {
     if (!active) {
       return
     }
+
     setEnabledToolsets(new Set(active.toolsets.filter(toolset => toolset.enabled).map(toolset => toolset.name)))
     setMcpMode(active.mcp.mode)
     setMcpServers(new Set(active.mcp.selected))
@@ -80,11 +107,13 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
   ) =>
     setter(current => {
       const next = new Set(current)
+
       if (enabled) {
         next.add(name)
       } else {
         next.delete(name)
       }
+
       return next
     })
 
@@ -92,23 +121,43 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
     if (!active || saving) {
       return
     }
-    setSaving(true)
+
+    const requestProfile = profileKey
+    const requestGeneration = ++saveGeneration.current
+    setSavingProfile(requestProfile)
+
+    const isCurrentRequest = () =>
+      saveGeneration.current === requestGeneration &&
+      activeProfileRef.current === requestProfile
+
     try {
       await updateChannelCapabilities(active.platform, {
         toolsets: [...enabledToolsets].sort(),
         mcp_mode: mcpMode,
         mcp_servers: mcpMode === 'allowlist' ? [...mcpServers].sort() : []
       })
-      await queryClient.invalidateQueries({ queryKey: CHANNEL_CAPABILITIES_QUERY_KEY })
+
+      if (!isCurrentRequest()) {
+        return
+      }
+
+      await queryClient.invalidateQueries({
+        queryKey: [...CHANNEL_CAPABILITIES_QUERY_KEY, profileKey]
+      })
       notify({
         kind: 'success',
         title: t.skills.channels.savedTitle,
         message: t.skills.channels.savedMessage(active.label)
       })
     } catch (error) {
-      notifyError(error, t.skills.channels.saveFailed(active.label))
+      if (isCurrentRequest()) {
+        notifyError(error, t.skills.channels.saveFailed(active.label))
+      }
     } finally {
-      setSaving(false)
+
+      if (isCurrentRequest()) {
+        setSavingProfile(null)
+      }
     }
   }
 
@@ -135,6 +184,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
                 ? 'bg-(--ui-control-active-background) text-foreground'
                 : 'text-muted-foreground hover:bg-(--chrome-action-hover) hover:text-foreground'
             )}
+            disabled={saving}
             key={channel.platform}
             onClick={() => setSelected(channel.platform)}
           >
@@ -182,6 +232,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
                     <Switch
                       aria-label={t.skills.channels.toggleToolset(toolset.label)}
                       checked={enabledToolsets.has(toolset.name)}
+                      disabled={saving || (enabledToolsets.size === 1 && enabledToolsets.has(toolset.name))}
                       onCheckedChange={checked => updateSet(setEnabledToolsets, toolset.name, checked)}
                       size="xs"
                     />
@@ -226,6 +277,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
                 <h4 className="text-xs font-semibold">{t.skills.channels.mcpAccess}</h4>
               </div>
               <SegmentedControl
+                disabled={saving}
                 onChange={setMcpMode}
                 options={[
                   { id: 'all', label: t.skills.channels.mcpAll },
@@ -243,6 +295,7 @@ export function ChannelsTab({ query }: ChannelsTabProps) {
                       <label className="flex items-center gap-2 text-xs" key={server}>
                         <Switch
                           checked={mcpServers.has(server)}
+                          disabled={saving}
                           onCheckedChange={checked => updateSet(setMcpServers, server, checked)}
                           size="xs"
                         />
